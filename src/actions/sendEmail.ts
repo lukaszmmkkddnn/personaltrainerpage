@@ -91,11 +91,6 @@ export async function sendEmail(
       `,
     };
 
-    console.log("Próba logowania jako:", process.env.GMAIL_USER);
-    console.log(
-      "Hasło aplikacji:",
-      process.env.GMAIL_APP_PASSWORD?.slice(0, 2) + "...",
-    );
 
     transporter.verify((error) => {
       if (error) console.error("Błąd weryfikacji:", error);
