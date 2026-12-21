@@ -33,8 +33,22 @@ function SubmitButton({ ariaLabel }: { ariaLabel: string }) {
   );
 }
 
+async function submitContact(previous: typeof initialState, data: FormData) {
+  const result = await sendEmail(previous, data);
+  if (result.success === true) {
+    try {
+      const browser = window as Window & { dataLayer?: unknown[] };
+      browser.dataLayer ??= [];
+      browser.dataLayer.push({ event: "contact_form_success" });
+    } catch {
+      // Błąd analityki nie może zmienić wyniku wysyłki.
+    }
+  }
+  return result;
+}
+
 export default function ContactForm() {
-  const [state, formAction] = useActionState(sendEmail, initialState);
+  const [state, formAction] = useActionState(submitContact, initialState);
   useEffect(() => {
     if (state.message) {
       toast.dismiss(); // Zamknij poprzedni toast
@@ -44,7 +58,7 @@ export default function ContactForm() {
         toast.error(state.message);
       }
     }
-  }, [state.message, state.success]);
+  }, [state]);
 
   return (
     <form action={formAction} className="mx-auto w-full space-y-4 text-white">
