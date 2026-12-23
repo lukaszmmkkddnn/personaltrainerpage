@@ -48,6 +48,31 @@ const sliderImages = [
   "/pic10.jpg",
 ];
 
+function trackContactClick(event: React.MouseEvent<HTMLDivElement>) {
+  if (!(event.target instanceof Element)) return;
+  const el = event.target.closest<HTMLElement>(
+    'a[href="#contact"], a[href^="tel:"], a[href^="mailto:"], [data-contact-cta]'
+  );
+  if (!el) return;
+
+  const href = el.getAttribute("href") || "";
+  const method = href.startsWith("tel:") ? "phone" : href.startsWith("mailto:") ? "email" : "form";
+  const section = el.closest("section[id], footer[id]")?.id;
+  const mobile = !section && (method !== "form" || el.textContent?.includes("Skontaktuj"));
+  const location = section || (mobile ? "mobile_menu" : "main_menu");
+  const label = method === "email" ? "Email"
+    : method === "phone" ? (section && section !== "footer" ? "Zadzwoń" : "Telefon")
+    : el.dataset.contactCta || (mobile ? "Skontaktuj się ze mną" : section ? "Start bez zobowiązań" : "Kontakt");
+
+  const win = window as Window & { dataLayer?: Record<string, string>[] };
+  (win.dataLayer ??= []).push({
+    event: "contact_cta",
+    contact_method: method,
+    cta_location: location,
+    cta_text: label,
+  });
+}
+
 export default function Home() {
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -101,7 +126,7 @@ export default function Home() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-black">
+    <div onClickCapture={trackContactClick} className="flex min-h-screen flex-col items-center bg-black">
       <div className="fixed top-0 left-0 z-50 w-full">
         <Nav />
       </div>
@@ -539,6 +564,7 @@ export default function Home() {
             scenariusza, bez udawania. Ty też możesz zacząć. Wystarczy, że
             zrobisz pierwszy krok{" "}
             <span
+              data-contact-cta="Napisz do mnie"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection("#contact");
@@ -678,6 +704,7 @@ export default function Home() {
 
               <div className="flex justify-center">
                 <button
+                  data-contact-cta="Umów się na niezobowiązującą konsultację"
                   className="flex skew-x-[-15deg] cursor-pointer items-center gap-3 border-none bg-[#DC252A] p-4 text-lg font-bold text-white shadow-lg transition duration-300 hover:bg-[#8F0000] hover:text-white active:bg-[#8F0000] active:text-white"
                   style={{ boxShadow: "0 4px 15px 0 rgba(220, 37, 42, 0.7)" }}
                   onClick={(e) => {
@@ -1281,6 +1308,7 @@ export default function Home() {
             ].map(({ label, section }) => (
               <button
                 key={section}
+                data-contact-cta={section === "#contact" ? "Kontakt" : undefined}
                 className="cursor-pointer text-base font-extrabold tracking-widest text-[#000000] transition-colors hover:text-[#DC252A] active:text-[#DC252A]"
                 onClick={() => scrollToSection(section)}
                 onMouseDown={(e) =>
