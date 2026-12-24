@@ -123,7 +123,8 @@ export default function HamburgerButton(props: { ariaLabel: string }) {
                           }
                         : {}
                     }
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
                       setIsOpenMenu(false);
                       scrollToSection(item.href);
                     }}
